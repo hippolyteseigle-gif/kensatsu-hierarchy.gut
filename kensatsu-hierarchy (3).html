@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kensatsu - Gestionnaire de Hiérarchie</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        input, select, button {
+            font-family: inherit;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        /* LOGIN PAGE */
+        .login-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .login-box {
+            background: white;
+            padding: 3rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .login-box h1 {
+            font-size: 28px;
+            margin-bottom: 1rem;
+        }
+
+        .login-box p {
+            color: #666;
+            margin-bottom: 1.5rem;
+            font-size: 14px;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .login-box input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .login-box button {
+            width: 100%;
+            padding: 0.75rem;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .login-box button:hover {
+            background: #5568d3;
+        }
+
+        .hint {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #eee;
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* MAIN PAGE */
+        .main-page {
+            padding: 2rem 1rem;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header-left h1 {
+            font-size: 28px;
+            margin-bottom: 0.25rem;
+        }
+
+        .header-left p {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .badge {
+            background: #667eea;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            padding: 0.5rem 1rem;
+            background: #f0f0f0;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #e0e0e0;
+        }
+
+        /* ADD AGENT SECTION */
+        .add-agent-section {
+            background: #667eea;
+            color: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            display: none;
+        }
+
+        .add-agent-section.visible {
+            display: block;
+        }
+
+        .add-agent-section h2 {
+            font-size: 18px;
+            margin-bottom: 1rem;
+        }
+
+        .add-agent-form {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .add-agent-form input {
+            flex: 1;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .add-agent-form button {
+            padding: 0.75rem 1.5rem;
+            background: white;
+            color: #667eea;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            white-space: nowrap;
+            transition: transform 0.2s;
+        }
+
+        .add-agent-form button:hover {
+            transform: scale(1.02);
+        }
+
+        /* HIERARCHY */
+        .hierarchy {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .rank-section {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .rank-header {
+            background: #f8f8f8;
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .rank-header h2 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin: 0;
+        }
+
+        .rank-body {
+            padding: 0.75rem;
+        }
+
+        .agent-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #f0f0f0;
+            gap: 1rem;
+        }
+
+        .agent-item:last-child {
+            border-bottom: none;
+        }
+
+        .agent-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .agent-name-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            color: #333;
+            font-size: 15px;
+            padding: 0;
+            flex: 1;
+            text-align: left;
+            transition: color 0.2s;
+        }
+
+        .agent-name-btn:hover {
+            color: #667eea;
+        }
+
+        .chevron {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            font-size: 16px;
+            transition: transform 0.3s ease;
+            flex-shrink: 0;
+            color: #667eea;
+        }
+
+        .chevron.open {
+            transform: rotate(90deg);
+        }
+
+        .agent-controls {
+            display: none;
+            flex-direction: column;
+            gap: 0.75rem;
+            width: 100%;
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .agent-controls.visible {
+            display: flex;
+        }
+
+        .controls-row {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .agent-controls select {
+            padding: 0.5rem 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background: white;
+            color: #333;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .agent-controls select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+        }
+
+        .delete-btn {
+            padding: 0.5rem 0.75rem;
+            background: #fee;
+            color: #c33;
+            border: 1px solid #fcc;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: background 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: #fdd;
+        }
+
+        .empty-rank {
+            color: #999;
+            font-size: 14px;
+            padding: 1rem;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .add-agent-form {
+                flex-direction: column;
+            }
+
+            .agent-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .agent-controls {
+                width: 100%;
+            }
+
+            .agent-controls select {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="loginPage" class="login-page" style="display: flex;">
+    <div class="login-box">
+        <h1>🔐 Kensatsu</h1>
+        <p>Entrez votre nom/prénom exact pour accéder à la hiérarchie</p>
+        <input type="text" id="loginInput" placeholder="Ex: Rakan Kazahane">
+        <button onclick="handleLogin()">Se connecter</button>
+        <div class="hint">
+            💡 Penser au Majuscule
+        </div>
+    </div>
+</div>
+
+<div id="mainPage" style="display: none;">
+    <div class="main-page">
+        <div class="container">
+            <div class="header">
+                <div class="header-left">
+                    <h1>Kensatsu - Hiérarchie</h1>
+                    <p id="userInfo">Connecté: <strong>...</strong></p>
+                </div>
+                <div class="header-right">
+                    <span class="badge" id="rankBadge">Chargement...</span>
+                    <button class="logout-btn" onclick="handleLogout()">Déconnexion</button>
+                </div>
+            </div>
+
+            <div id="addAgentSection" class="add-agent-section">
+                <h2>➕ Ajouter un nouvel agent</h2>
+                <div class="add-agent-form">
+                    <input type="text" id="newAgentInput" placeholder="Nom et prénom complet">
+                    <button onclick="handleAddAgent()">Ajouter</button>
+                </div>
+            </div>
+
+            <div id="hierarchy" class="hierarchy"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+const RANKS = [
+    'Superviseur',
+    'Gérant',
+    'Co-Gérant',
+    'Capitaine',
+    'Lieutenant',
+    'Sergent',
+    'Gardien confirmé',
+    'Gardien provisoire'
+];
+
+const INITIAL_AGENTS = [
+    { id: 1, name: 'Hina Hoki Senka', rank: 'Superviseur' },
+    { id: 2, name: 'Kazetsu Roran', rank: 'Superviseur' },
+    { id: 3, name: 'Musashi Ringo', rank: 'Gérant' },
+    { id: 4, name: 'Shin Togarashi', rank: 'Co-Gérant' },
+    { id: 5, name: 'Ryu Raiken', rank: 'Co-Gérant' },
+    { id: 6, name: 'Shinji Asakura', rank: 'Commandant' },
+    { id: 7, name: 'Tushita Shabiri', rank: 'Commandant' },
+    { id: 8, name: 'Yuki Tatsu no hebi', rank: 'Commandant' },
+    { id: 9, name: 'Aoshi Seito', rank: 'Lieutenant' },
+    { id: 10, name: 'Gribus Mouchi', rank: 'Lieutenant' },
+    { id: 11, name: 'Ryô Sabashiro', rank: 'Lieutenant' },
+    { id: 12, name: 'Tsugu Mori', rank: 'Lieutenant' },
+    { id: 13, name: 'Rakan Kazahane', rank: 'Sergent' },
+    { id: 14, name: 'Souya Hanma', rank: 'Sergent' },
+    { id: 15, name: 'Tatsuki Katzo', rank: 'Sergent' },
+    { id: 16, name: 'Keisuke Sano', rank: 'Gardien confirmé' },
+    { id: 17, name: 'Kenji « LE GRAND » Makuno', rank: 'Gardien confirmé' },
+    { id: 18, name: 'koruko mitetsu', rank: 'Gardien confirmé' },
+    { id: 19, name: 'Ren Takada', rank: 'Gardien confirmé' },
+    { id: 20, name: 'Sakuto Akakaze', rank: 'Gardien confirmé' },
+    { id: 21, name: 'Shan Kazehara', rank: 'Gardien confirmé' },
+    { id: 22, name: 'Hakuso Kurosaki', rank: 'Gardien provisoire' },
+    { id: 23, name: 'Harashi « La lumière » kyostu', rank: 'Gardien provisoire' },
+    { id: 24, name: 'Haruto Tanaka', rank: 'Gardien provisoire' },
+    { id: 25, name: 'Isao Kesuke', rank: 'Gardien provisoire' },
+    { id: 26, name: 'Jin << LE DÉMON >> Ringo', rank: 'Gardien provisoire' },
+    { id: 27, name: 'Kobayashi Sora', rank: 'Gardien provisoire' },
+    { id: 28, name: 'Myako Kudo', rank: 'Gardien provisoire' },
+    { id: 29, name: 'Ryuga Bansho', rank: 'Gardien provisoire' },
+    { id: 30, name: 'Shiro Amakusa', rank: 'Gardien provisoire' },
+    { id: 31, name: 'Tenma Takayuki', rank: 'Gardien provisoire' },
+    { id: 32, name: 'Yoru Amakari', rank: 'Gardien provisoire' },
+];
+
+let agents = [];
+let currentUser = null;
+
+function initAgents() {
+    const saved = localStorage.getItem('kensatsuAgents');
+    agents = saved ? JSON.parse(saved) : INITIAL_AGENTS;
+}
+
+function saveAgents() {
+    localStorage.setItem('kensatsuAgents', JSON.stringify(agents));
+}
+
+function handleLogin() {
+    const searchName = document.getElementById('loginInput').value.trim();
+    if (!searchName) return;
+
+    const agent = agents.find(a => a.name.toLowerCase() === searchName.toLowerCase());
+    if (!agent) {
+        alert('Agent non trouvé. Vérifiez votre nom/prénom exact.');
+        return;
+    }
+
+    currentUser = agent;
+    localStorage.setItem('currentUser', agent.name);
+    showMainPage();
+}
+
+function handleLogout() {
+    currentUser = null;
+    localStorage.removeItem('currentUser');
+    document.getElementById('loginPage').style.display = 'flex';
+    document.getElementById('mainPage').style.display = 'none';
+    document.getElementById('loginInput').value = '';
+}
+
+function isGerant() {
+    return currentUser && (['Gérant', 'Co-Gérant', 'Superviseur'].includes(currentUser.rank) || currentUser.name === 'Rakan Kazahane');
+}
+
+function handleAddAgent() {
+    const newAgentName = document.getElementById('newAgentInput').value.trim();
+    if (!newAgentName) return;
+
+    if (agents.find(a => a.name.toLowerCase() === newAgentName.toLowerCase())) {
+        alert('Cet agent existe déjà.');
+        return;
+    }
+
+    agents.push({
+        id: Date.now(),
+        name: newAgentName,
+        rank: 'Gardien provisoire'
+    });
+    saveAgents();
+    document.getElementById('newAgentInput').value = '';
+    renderHierarchy();
+}
+
+function handleChangeRank(id, newRank) {
+    const agent = agents.find(a => a.id === id);
+    if (agent) {
+        agent.rank = newRank;
+        saveAgents();
+        renderHierarchy();
+    }
+}
+
+function handleDeleteAgent(id) {
+    if (confirm('Confirmer la suppression?')) {
+        agents = agents.filter(a => a.id !== id);
+        saveAgents();
+        renderHierarchy();
+    }
+}
+
+function toggleAgentControls(agentId) {
+    const controlsDiv = document.getElementById(`controls-${agentId}`);
+    const chevron = document.getElementById(`chevron-${agentId}`);
+    
+    if (controlsDiv) {
+        controlsDiv.classList.toggle('visible');
+        chevron.classList.toggle('open');
+    }
+}
+
+function renderHierarchy() {
+    const hierarchyDiv = document.getElementById('hierarchy');
+    hierarchyDiv.innerHTML = '';
+
+    const groupedByRank = {};
+    RANKS.forEach(rank => {
+        groupedByRank[rank] = agents.filter(a => a.rank === rank);
+    });
+
+    RANKS.forEach(rank => {
+        const agentsInRank = groupedByRank[rank];
+        if (agentsInRank.length === 0) return;
+
+        const rankSection = document.createElement('div');
+        rankSection.className = 'rank-section';
+
+        let html = `
+            <div class="rank-header">
+                <h2>${rank} (${agentsInRank.length})</h2>
+            </div>
+            <div class="rank-body">
+        `;
+
+        agentsInRank.forEach(agent => {
+            const hasControls = isGerant();
+            
+            html += `
+                <div class="agent-item">
+                    <div class="agent-header">
+                        <button class="agent-name-btn" onclick="toggleAgentControls(${agent.id})">
+            `;
+
+            if (hasControls) {
+                html += `<span class="chevron" id="chevron-${agent.id}">▶</span>`;
+            }
+
+            html += `
+                            <span>${agent.name}</span>
+                        </button>
+                    </div>
+            `;
+
+            if (hasControls) {
+                html += `
+                    <div class="agent-controls" id="controls-${agent.id}">
+                        <div class="controls-row">
+                            <label style="font-size: 13px; color: #666; min-width: 60px;">Grade:</label>
+                            <select onchange="handleChangeRank(${agent.id}, this.value)" style="flex: 1;">
+                                ${RANKS.map(r => `<option value="${r}" ${r === agent.rank ? 'selected' : ''}>${r}</option>`).join('')}
+                            </select>
+                            <button class="delete-btn" onclick="handleDeleteAgent(${agent.id})">✕ Supprimer</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            html += `</div>`;
+        });
+
+        html += `</div>`;
+        rankSection.innerHTML = html;
+        hierarchyDiv.appendChild(rankSection);
+    });
+}
+
+function showMainPage() {
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('mainPage').style.display = 'block';
+
+    document.getElementById('userInfo').innerHTML = `Connecté: <strong>${currentUser.name}</strong>`;
+    document.getElementById('rankBadge').textContent = currentUser.rank;
+
+    const addAgentSection = document.getElementById('addAgentSection');
+    if (isGerant()) {
+        addAgentSection.classList.add('visible');
+    } else {
+        addAgentSection.classList.remove('visible');
+    }
+
+    renderHierarchy();
+}
+
+function checkAutoLogin() {
+    const savedUser = localStorage.getItem('currentUser');
+    if (savedUser) {
+        const agent = agents.find(a => a.name === savedUser);
+        if (agent) {
+            currentUser = agent;
+            showMainPage();
+        }
+    }
+}
+
+// Initialiser au chargement
+initAgents();
+checkAutoLogin();
+
+// Raccourcis clavier
+document.getElementById('loginInput').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') handleLogin();
+});
+
+document.getElementById('newAgentInput').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') handleAddAgent();
+});
+</script>
+
+</body>
+</html>
